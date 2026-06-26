@@ -36,3 +36,57 @@
 .animate-pulse-dot {
   animation: pulse-dot 1.25s cubic-bezier(0.455, 0.03, 0.515, 0.955) infinite;
 }
+
+@media print {
+  /* Reset browser margins and backgrounds for PDF */
+  @page {
+    size: A4 portrait;
+    margin: 20mm;
+  }
+  
+  /* Hide all screen-only UI components */
+  body {
+    background-color: white !important;
+    color: black !important;
+  }
+  
+  /* Hide everything by default, then selectively show the printable container */
+  #root > div {
+    display: none !important;
+  }
+  
+  #printable-charter {
+    display: block !important;
+    visibility: visible !important;
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: white !important;
+    color: black !important;
+  }
+
+  /* Force elements to render elegantly and avoid ugly breaks */
+  .avoid-break {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+  
+  /* Reset background fills for print */
+  .print-bg-none {
+    background: none !important;
+    background-color: transparent !important;
+    border: none !important;
+  }
+}
+
+/* Hide printable section on screen */
+@media screen {
+  #printable-charter {
+    display: none !important;
+  }
+}

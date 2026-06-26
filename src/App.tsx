@@ -35,8 +35,8 @@ export default function App() {
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   
   // Analysis settings
-  const [query, setQuery] = useState("serviço OR solicitação OR dúvida OR agendamento OR chamado");
-  const [limit, setLimit] = useState(20);
+  const [query, setQuery] = useState("denúncia OR requerimento OR pedido OR anuência OR assinatura OR serviço OR solicitação OR dúvida OR agendamento OR chamado OR demanda OR requisição OR pleito OR ofício OR petição OR processo OR reclamação OR queixa OR esclarecimento OR informação OR manifestação OR recurso OR contestação OR sugestão OR ouvidoria OR autorização OR validação OR homologação OR atestado OR declaração OR certificação OR despacho OR parecer OR liberação OR ateste OR matrícula OR rematrícula OR transferência OR histórico OR diploma OR certificado OR ementa OR trancamento OR cancelamento OR bolsa OR auxílio OR passe OR justificativa OR abono OR revisão OR dispensa");
+  const [limit, setLimit] = useState(2000);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -482,9 +482,15 @@ export default function App() {
                     </button>
                     <button
                       onClick={downloadMarkdown}
-                      className="px-3.5 py-1.5 text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white rounded transition-all shadow-xs cursor-pointer"
+                      className="px-3.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded border border-slate-200 transition-colors cursor-pointer"
                     >
                       Exportar Markdown (.md)
+                    </button>
+                    <button
+                      onClick={() => window.print()}
+                      className="px-3.5 py-1.5 text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white rounded transition-all shadow-xs cursor-pointer flex items-center gap-1.5"
+                    >
+                      <Printer className="w-3.5 h-3.5" /> Exportar PDF
                     </button>
                   </div>
                 )}
@@ -581,7 +587,7 @@ export default function App() {
                           Limite de Varredura
                         </label>
                         <div className="grid grid-cols-3 gap-1.5">
-                          {[1000, 2000, 3000].map((num) => (
+                          {[2000, 4000, 6000].map((num) => (
                             <button
                               key={num}
                               onClick={() => setLimit(num)}
@@ -870,6 +876,73 @@ export default function App() {
           </main>
         </div>
       )}
+
+      {/* Seção invisível na tela, usada exclusivamente para impressão em PDF de alta qualidade */}
+      <div className="hidden print:block p-8 bg-white text-slate-900 font-serif max-w-4xl mx-auto" id="printable-charter">
+        <div className="text-center mb-8 border-b-2 border-slate-900 pb-4">
+          <p className="text-[10px] uppercase tracking-widest text-slate-500 font-bold mb-1">
+            Serviço Público Federal
+          </p>
+          <h2 className="text-xl font-serif font-bold uppercase tracking-tighter text-slate-900">
+            Carta de Serviços ao Usuário
+          </h2>
+          <p className="text-xs uppercase tracking-widest text-slate-500 mt-1 font-sans">
+            {sectorName || "Órgão / Setor Geral"}
+          </p>
+        </div>
+
+        {analysisSummary && (
+          <div className="mb-6">
+            <h3 className="text-xs font-sans font-bold uppercase tracking-wider border-l-4 border-blue-600 pl-2 text-slate-800 mb-2">
+              Apresentação e Escopo de Atuação
+            </h3>
+            <p className="text-xs text-slate-700 leading-relaxed text-justify">
+              {analysisSummary}
+            </p>
+          </div>
+        )}
+
+        <div className="space-y-6">
+          <h3 className="text-xs font-sans font-bold uppercase tracking-wider border-l-4 border-blue-600 pl-2 text-slate-800 mb-3">
+            Serviços Prestados ({services.length})
+          </h3>
+          
+          {services.map((svc, index) => (
+            <div key={svc.id} className="pb-6 border-b border-slate-200 last:border-0 avoid-break">
+              <h4 className="text-sm font-sans font-bold text-slate-900 mb-2">
+                {String(index + 1).padStart(2, "0")}. {svc.name}
+              </h4>
+              <div className="space-y-1.5 text-xs text-slate-700">
+                {svc.description && (
+                  <p><strong>Descrição:</strong> {svc.description}</p>
+                )}
+                {svc.targetAudience && (
+                  <p><strong>Público-alvo:</strong> {svc.targetAudience}</p>
+                )}
+                {svc.estimatedTime && (
+                  <p><strong>Prazo estimado para entrega:</strong> {svc.estimatedTime}</p>
+                )}
+                {svc.channels && (
+                  <p><strong>Canais de atendimento:</strong> {svc.channels}</p>
+                )}
+                {svc.requirementsAndSteps && (
+                  <div className="mt-1">
+                    <strong>Requisitos e Etapas do Processo:</strong>
+                    <div className="mt-1 bg-slate-50 p-3 rounded border border-slate-200 text-slate-600 font-mono text-[10px] leading-relaxed whitespace-pre-line">
+                      {svc.requirementsAndSteps}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-10 pt-6 border-t border-slate-200 text-center text-[10px] text-slate-400">
+          <p>Documento oficial emitido em {new Date().toLocaleDateString("pt-BR")}.</p>
+          <p className="mt-1">Carta de Serviços em conformidade com as diretrizes da Lei Federal nº 13.460/2017.</p>
+        </div>
+      </div>
     </div>
   );
 }

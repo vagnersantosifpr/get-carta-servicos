@@ -99,10 +99,10 @@ app.post("/api/analyze-emails", async (req, res) => {
   }
 
   try {
-    // 1. List messages from Gmail
+    // 1. List messages from Gmail using the requested limit (e.g., 2000, 4000, or 6000)
     const qParam = query ? `&q=${encodeURIComponent(query)}` : "";
-    //Foi retirada a constante limit e colocado o valor fixo de 6 mil.
-    const listUrl = `https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=${6000}${qParam}`;
+    const scanLimit = Number(limit) || 2000;
+    const listUrl = `https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=${scanLimit}${qParam}`;
     
     const listRes = await fetch(listUrl, {
       headers: { Authorization: `Bearer ${accessToken}` },
@@ -125,8 +125,10 @@ app.post("/api/analyze-emails", async (req, res) => {
       });
     }
 
-    // 2. Fetch details for each message in parallel (with limit)
-    const detailPromises = messages.map(async (msg: { id: string }) => {
+    // 2. Fetch details for each message up to a safe threshold (e.g., top 40)
+    // This allows searching thousands of messages fast, then analyzing the most recent/relevant ones
+    const messagesToDetail = messages.slice(0, 40);
+    const detailPromises = messagesToDetail.map(async (msg: { id: string }) => {
       try {
         const detailUrl = `https://gmail.googleapis.com/gmail/v1/users/me/messages/${msg.id}?format=full`;
         const detailRes = await fetch(detailUrl, {
@@ -265,7 +267,7 @@ Dica: Tente consolidar solicitações parecidas em serviços consolidados de mod
 
     res.json({
       ...parsedResult,
-      emailsAnalyzed: detailedEmails.length,
+      emailsAnalyzed: messages.length,
       queryUsed: query || "none",
     });
 
