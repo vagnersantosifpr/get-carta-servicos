@@ -1,0 +1,6 @@
+{
+  "name": "Carta de Serviços do Setor",
+  "description": "Analisa seus e-mails institucionais do Gmail para identificar serviços realizados pelo seu setor e construir a Carta de Serviços oficial.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
